@@ -6,6 +6,7 @@ from .serializers import UserSerializer
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.middleware.csrf import get_token
 
 
 def definir_cookies(response, access, refresh):
@@ -29,6 +30,7 @@ class LoginView(TokenObtainPairView):
         refresh = response.data.pop('refresh')
         definir_cookies(response, access, refresh)
         response.data['mensagem'] = 'Login realizado.'
+        get_token(request) # envia o cookie csrftoken
         return response
 
 class MeView(APIView):
