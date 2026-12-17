@@ -1,10 +1,10 @@
 from django.conf import settings
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import UserSerializer
 from rest_framework.permissions import AllowAny
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.middleware.csrf import get_token
 
@@ -51,4 +51,24 @@ class LogoutView(APIView):
         response = Response({'mensagem': 'Logout realizado.'})
         response.delete_cookie('access_token', samesite='Lax')
         response.delete_cookie('refresh_token', path='/api/auth/', samesite='Lax')
+        return response
+
+class RefreshView(TokenRefreshView):
+    def post(self, request, *args, **kwargs):
+        refresh = request.COOKIES.get('refresh_token')
+        if not refresh:
+            raise InvalidToken('Sessão expirada.')
+
+        serializer = self.get_serializer(data={'refresh': refresh})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as erro:
+            raise InvalidToken(erro.args[0])
+
+        response = Response({'mensagem': 'Sessão renovada.'})
+        definir_cookies(
+            response,
+            serializer.validated_data['access'],
+            serializer.validated_data['refresh'],
+        )
         return response
