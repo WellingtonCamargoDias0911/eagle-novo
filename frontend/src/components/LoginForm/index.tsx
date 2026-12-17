@@ -1,16 +1,12 @@
 import { isAxiosError } from 'axios';
 import { useState, type SubmitEvent } from 'react';
-import { login } from '../../api/auth';
-import type { User } from '../../types/user';
 import { Button } from '../Button';
 import { Input } from '../Input';
 import styles from './styles.module.css';
+import { useAuth } from '../../hooks/useAuth';
 
-type LoginFormProps = {
-  onLogin: (user: User) => void;
-};
-
-export function LoginForm({ onLogin }: LoginFormProps) {
+export function LoginForm() {
+  const { entrar } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [erro, setErro] = useState('');
@@ -22,7 +18,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
     setCarregando(true);
 
     try {
-      onLogin(await login(email.trim(), password));
+      await entrar(email.trim(), password);
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       setErro(

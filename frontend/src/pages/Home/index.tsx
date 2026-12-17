@@ -1,16 +1,13 @@
 import { Button } from '../../components/Button';
-import type { User } from '../../types/user';
+import { useAuth } from '../../hooks/useAuth';
 
-type HomeProps = {
-  user: User;
-  onLogout: () => void;
-};
+export function Home() {
+  const { user, sair } = useAuth();
 
-export function Home({ user, onLogout }: HomeProps) {
   return (
     <>
-      <h1>Olá, {user.nome_completo}!</h1>
-      <Button onClick={onLogout}>Sair</Button>
+      <h1>Olá, {user?.nome_completo}!</h1>
+      <Button onClick={sair}>Sair</Button>
     </>
   );
 }
